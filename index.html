@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Kinder Favorin Hangisi? 🍫</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #8B4513 0%, #D2691E 50%, #DEB887 100%);
+            min-height: 100vh; padding: 20px; color: #5D4E37;
+        }
+        .container { max-width: 500px; margin: 0 auto; background: #FFF8DC; border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(139, 69, 19, 0.3); padding: 30px; border: 3px solid #DEB887;
+        }
+        .header { text-align:center; margin-bottom:30px; }
+        .header h1 { color:#8B4513; font-size:2.2em; font-weight:700; margin-bottom:5px;
+            text-shadow: 2px 2px 4px rgba(139,69,19,0.2);
+        }
+        .header .subtitle { color:#A0522D; font-size:1em; font-weight:500; }
+        .chocolate-decoration { text-align:center; font-size:2.5em; margin:15px 0;
+            filter: drop-shadow(2px 2px 4px rgba(139,69,19,0.3));
+        }
+        .countdown-section {
+            background: linear-gradient(135deg,#D2691E 0%,#CD853F 100%);
+            border-radius:15px; padding:20px; margin-bottom:30px; text-align:center; color:#FFF8DC;
+            box-shadow:0 8px 20px rgba(139,69,19,0.25);
+        }
+        .countdown-title { font-size:1.1em; font-weight:600; margin-bottom:15px; text-shadow:1px 1px 2px rgba(0,0,0,0.3); }
+        .countdown-timer { display:flex; justify-content:center; gap:12px; }
+        .time-unit { background: rgba(255,248,220,0.9); color:#8B4513; border-radius:10px; padding:12px 8px; min-width:65px; box-shadow:0 4px 8px rgba(0,0,0,0.2); }
+        .time-number { font-size:1.6em; font-weight:bold; display:block; }
+        .time-label { font-size:0.8em; margin-top:2px; font-weight:500; }
+        .countdown-expired { background:#B22222 !important; color:white !important; font-size:1.2em; font-weight:bold; }
+
+        .final-results {
+            background: linear-gradient(135deg,#228B22 0%,#32CD32 100%); color:white; padding:25px;
+            border-radius:15px; margin:20px 0; text-align:center; display:none; box-shadow:0 10px 25px rgba(34,139,34,0.3);
+        }
+        .final-results.show { display:block; animation: finalSlideIn 0.8s ease-out; }
+        @keyframes finalSlideIn { 0%{opacity:0; transform:translateY(-30px) scale(0.9);} 100%{opacity:1; transform:translateY(0) scale(1);} }
+
+        .final-winner { font-size:1.8em; font-weight:bold; margin-bottom:15px; text-shadow:2px 2px 4px rgba(0,0,0,0.3); }
+        .final-winner-image { width:100px; height:100px; object-fit:cover; border-radius:15px; border:4px solid white; margin:15px 0; box-shadow:0 8px 20px rgba(0,0,0,0.3); }
+        .final-stats { font-size:1em; background: rgba(255,255,255,0.2); padding:12px; border-radius:10px; margin-top:15px; backdrop-filter: blur(10px); }
+
+        .results-section { margin-bottom:30px; padding:20px; background: linear-gradient(135deg,#F5DEB3 0%,#FAEBD7 100%); border-radius:15px; display:none; border:2px solid #DEB887; box-shadow:0 6px 15px rgba(139,69,19,0.15); }
+        .results-section.show { display:block; animation: slideIn 0.5s ease-out; }
+        @keyframes slideIn { 0%{opacity:0; transform:translateY(-20px);} 100%{opacity:1; transform:translateY(0);} }
+        .winner { font-size:1.3em; font-weight:bold; margin-bottom:10px; color:#8B4513; text-align:center; }
+        .vote-count { text-align:center; color:#A0522D; margin-bottom:20px; font-weight:500; }
+
+        .progress-container { margin:15px 0; }
+        .progress-label { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-weight:600; color:#8B4513; }
+        .product-info { display:flex; align-items:center; gap:10px; }
+        .product-image { width:40px; height:40px; border-radius:8px; background:white; border:2px solid #DEB887; box-shadow:0 3px 8px rgba(139,69,19,0.2); overflow:hidden; display:flex; align-items:center; justify-content:center; }
+        .product-image img { width:100%; height:100%; object-fit:cover; }
+        .product-name { font-size:1em; color:#8B4513; }
+        .progress-bar { width:100%; height:25px; background:#E5D4B1; border-radius:12px; overflow:hidden; border:1px solid #DEB887; box-shadow: inset 0 2px 4px rgba(139,69,19,0.1); }
+        .progress-fill { height:100%; transition: width 0.8s ease; display:flex; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:0.9em; text-shadow: 1px 1px 2px rgba(0,0,0,0.5); }
+        .progress-fill.sutdilimi { background: linear-gradient(90deg,#FF6B9D 0%,#FF8E9B 100%); }
+        .progress-fill.pinguin { background: linear-gradient(90deg,#4ECDC4 0%,#44A08D 100%); }
+
+        .voting-section { margin-bottom:20px; }
+        .voting-disabled { opacity:0.6; pointer-events:none; position:relative; }
+        .voting-disabled::before {
+            content: '⏰ Oylama Sona Erdi!'; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+            background:#B22222; color:white; padding:12px 20px; border-radius:10px; font-weight:bold; z-index:10; box-shadow:0 5px 15px rgba(0,0,0,0.3);
+        }
+        .form-group { margin-bottom:20px; }
+        .form-group label { display:block; margin-bottom:8px; font-weight:600; color:#8B4513; font-size:1em; }
+        .name-input { width:100%; padding:14px; border:2px solid #DEB887; border-radius:10px; font-size:16px; background:white; color:#5D4E37; transition:border-color 0.3s ease; }
+        .name-input:focus { outline:none; border-color:#D2691E; box-shadow:0 0 0 3px rgba(210,105,30,0.1); }
+
+        .options { display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-bottom:20px; }
+        .option { cursor:pointer; }
+        .option input[type="radio"] { display:none; }
+        .option-card { padding:20px; border:3px solid #DEB887; border-radius:15px; text-align:center; transition:all 0.3s ease; background:white; box-shadow:0 4px 10px rgba(139,69,19,0.1); height:140px; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+        .option input[type="radio"]:checked + .option-card { border-color:#D2691E; background: linear-gradient(135deg,#FFF8DC 0%,#FAEBD7 100%); transform:scale(1.02); box-shadow:0 8px 20px rgba(210,105,30,0.3); }
+        .option:hover .option-card { border-color:#D2691E; transform:translateY(-2px); }
+        .option-image-container { width:70px; height:70px; margin:0 auto 10px; border-radius:12px; background:#FFF8DC; border:2px solid #DEB887; box-shadow:0 4px 10px rgba(139,69,19,0.15); overflow:hidden; display:flex; align-items:center; justify-content:center; }
+        .option-image-container img { width:100%; height:100%; object-fit:cover; }
+        .option-placeholder { font-size:2.2em; color:#D2691E; }
+        .option-text { font-weight:600; color:#8B4513; font-size:1.1em; }
+
+        .vote-btn { width:100%; background: linear-gradient(135deg,#D2691E 0%,#CD853F 100%); color:white; border:none; padding:16px; font-size:16px; font-weight:600; border-radius:12px; cursor:pointer; transition:all 0.3s ease; box-shadow:0 6px 15px rgba(210,105,30,0.3); text-shadow:1px 1px 2px rgba(0,0,0,0.3); }
+        .vote-btn:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(210,105,30,0.4); }
+        .vote-btn:active { transform:translateY(0); }
+        .vote-btn:disabled { background:#A0522D; cursor:not-allowed; transform:none; box-shadow:0 3px 8px rgba(160,82,45,0.3); }
+
+        .error-message { color:#B22222; margin-top:10px; font-weight:500; text-align:center; padding:8px; background: rgba(178,34,34,0.1); border-radius:8px; }
+        .success-message { color:#228B22; margin-top:15px; font-weight:600; padding:12px; background: rgba(34,139,34,0.1); border-radius:10px; animation: successPulse 0.5s ease-in-out; display:none; text-align:center; }
+        @keyframes successPulse { 0%{transform:scale(0.95);opacity:0;} 50%{transform:scale(1.02);opacity:0.8;} 100%{transform:scale(1);opacity:1;} }
+
+        @media (max-width:480px) {
+            .container { padding:20px; }
+            .header h1 { font-size:1.8em; }
+            .options { grid-template-columns:1fr; gap:12px; }
+            .option-card { height:120px; }
+            .countdown-timer { gap:8px; }
+            .time-unit { min-width:55px; padding:10px 6px; }
+            .time-number { font-size:1.4em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍫 Kinder Favorin Hangisi?</h1>
+            <p class="subtitle">En sevdiğin Kinder ürününü seç!</p>
+            <div class="chocolate-decoration">🍫🤎🍫</div>
+        </div>
+
+        <div id="countdown" class="countdown-section">
+            <div class="countdown-title">⏰ Oylama Bitimine Kalan Süre</div>
+            <div id="countdown-timer" class="countdown-timer">
+                <div class="time-unit"><span id="days" class="time-number">03</span><span class="time-label">Gün</span></div>
+                <div class="time-unit"><span id="hours" class="time-number">00</span><span class="time-label">Saat</span></div>
+                <div class="time-unit"><span id="minutes" class="time-number">00</span><span class="time-label">Dakika</span></div>
+                <div class="time-unit"><span id="seconds" class="time-number">00</span><span class="time-label">Saniye</span></div>
+            </div>
+        </div>
+
+        <div id="final-results" class="final-results">
+            <div id="final-winner" class="final-winner">🏆 KAZANAN!</div>
+            <img id="final-winner-image" class="final-winner-image" alt="Kazanan" style="display: none;">
+            <div id="final-stats" class="final-stats">
+                Toplam Oy: <strong id="final-total-votes">0</strong><br>
+                Kazanan: <strong id="final-winner-votes">0</strong> oy (%<span id="final-winner-percent">0</span>)
+            </div>
+        </div>
+
+        <div id="results" class="results-section">
+            <div id="winner" class="winner">🤝 Henüz oy yok</div>
+            <div id="vote-count" class="vote-count">Toplam 0 oy</div>
+
+            <div class="progress-container">
+                <div class="progress-label">
+                    <div class="product-info">
+                        <div class="product-image">
+                            <img src="sutdilimi.jpg" alt="Süt Dilimi" onerror="this.style.display='none'; this.parentNode.innerHTML='🥛'">
+                        </div>
+                        <span class="product-name">Kinder Süt Dilimi</span>
+                    </div>
+                    <span id="sutdilimi-percent">50%</span>
+                </div>
+                <div class="progress-bar">
+                    <div id="sutdilimi-bar" class="progress-fill sutdilimi" style="width:50%">50%</div>
+                </div>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-label">
+                    <div class="product-info">
+                        <div class="product-image">
+                            <img src="pinguin.jpg" alt="Pinguin" onerror="this.style.display='none'; this.parentNode.innerHTML='🐧'">
+                        </div>
+                        <span class="product-name">Kinder Pinguin</span>
+                    </div>
+                    <span id="pinguin-percent">50%</span>
+                </div>
+                <div class="progress-bar">
+                    <div id="pinguin-bar" class="progress-fill pinguin" style="width:50%">50%</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="voting-form" class="voting-section">
+            <div class="form-group">
+                <label for="voter-name">👤 Adın:</label>
+                <input type="text" id="voter-name" class="name-input" placeholder="Adını gir..." maxlength="20">
+            </div>
+
+            <div class="form-group">
+                <label>🍫 Hangisini tercih ediyorsun?</label>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="sutdilimi" name="kinder-choice" value="sutdilimi">
+                        <label for="sutdilimi" class="option-card">
+                            <div class="option-image-container">
+                                <img src="sutdilimi-buyuk.jpg" alt="Süt Dilimi" onerror="this.style.display='none'; this.parentNode.innerHTML='<div class=\'option-placeholder\'>🥛</div>'">
+                            </div>
+                            <div class="option-text">Süt Dilimi</div>
+                        </label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="pinguin" name="kinder-choice" value="pinguin">
+                        <label for="pinguin" class="option-card">
+                            <div class="option-image-container">
+                                <img src="pinguin-buyuk.jpg" alt="Pinguin" onerror="this.style.display='none'; this.parentNode.innerHTML='<div class=\'option-placeholder\'>🐧</div>'">
+                            </div>
+                            <div class="option-text">Pinguin</div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <button id="vote-btn" class="vote-btn">🗳️ Oyla!</button>
+            <div id="error-message" class="error-message"></div>
+            <div id="success-message" class="success-message"></div>
+        </div>
+    </div>
+
+    <!-- Firebase + Uygulama Mantığı -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js';
+        import {
+            getFirestore, collection, onSnapshot, query, orderBy,
+            serverTimestamp, doc, getDoc, setDoc
+        } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js';
+        import { getAuth, signInAnonymously, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js';
+
+        // ---- BURAYA KENDİ FIREBASE KONFİGİNİ KOY ----
+        const firebaseConfig = {
+  apiKey: "AIzaSyC0y615pH20BAKZZcozkk4t1pcUfgA5wZM",
+  authDomain: "kinder-oylama.firebaseapp.com",
+  projectId: "kinder-oylama",
+  storageBucket: "kinder-oylama.firebasestorage.app",
+  messagingSenderId: "521031538686",
+  appId: "1:521031538686:web:af926b47bf84a7571d52af"
+};
+        // --------------------------------------------
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        let votes = { sutdilimi: 0, pinguin: 0 };
+        let votingEndTime = null;
+        let isVotingEnded = false;
+        let countdownInterval = null;
+        let currentUser = null;
+
+        // Anonim giriş
+        signInAnonymously(auth).catch((err) => {
+            console.warn('Anonymous sign-in failed:', err);
+            // Hata durumunda kullanıcı yine de dinleme yapılabilir (ancak submitVote'da currentUser kontrolü var)
+        });
+
+        onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+            console.log('Auth state changed, uid =', user ? user.uid : null);
+        });
+
+        // Oylama zamanını başlat / ayarla
+        async function initializeVotingTime() {
+            try {
+                const votingDocRef = doc(db, 'settings', 'voting');
+                const docSnap = await getDoc(votingDocRef);
+
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    votingEndTime = data.endTime ? new Date(data.endTime) : null;
+                }
+
+                if (!votingEndTime || isNaN(votingEndTime.getTime())) {
+                    votingEndTime = new Date();
+                    votingEndTime.setTime(votingEndTime.getTime() + (72 * 60 * 60 * 1000)); // 72 saat
+                    await setDoc(votingDocRef, {
+                        endTime: votingEndTime.toISOString(),
+                        createdAt: new Date().toISOString()
+                    });
+                }
+
+                startCountdown();
+            } catch (err) {
+                console.error('initializeVotingTime error:', err);
+                votingEndTime = new Date();
+                votingEndTime.setTime(votingEndTime.getTime() + (72 * 60 * 60 * 1000));
+                startCountdown();
+            }
+        }
+
+        function startCountdown() {
+            if (countdownInterval) clearInterval(countdownInterval);
+            countdownInterval = setInterval(updateCountdown, 1000);
+            updateCountdown();
+        }
+
+        function updateCountdown() {
+            if (!votingEndTime) return;
+            const now = Date.now();
+            const distance = votingEndTime.getTime() - now;
+
+            if (distance <= 0) {
+                clearInterval(countdownInterval);
+                endVoting();
+                return;
+            }
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById('days').textContent = String(days).padStart(2, '0');
+            document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+        }
+
+        function endVoting() {
+            isVotingEnded = true;
+            const countdownSection = document.getElementById('countdown');
+            countdownSection.classList.add('countdown-expired');
+            countdownSection.innerHTML = '<div class="countdown-title">⏰ Oylama Sona Erdi!</div>';
+            document.getElementById('voting-form').classList.add('voting-disabled');
+            showFinalResults();
+        }
+
+        function showFinalResults() {
+            const total = votes.sutdilimi + votes.pinguin;
+            const finalResults = document.getElementById('final-results');
+
+            if (total === 0) {
+                document.getElementById('final-winner').textContent = '🤷‍♂️ Hiç Oy Verilmedi!';
+                document.getElementById('final-stats').innerHTML = 'Toplam Oy: <strong>0</strong>';
+            } else {
+                let winner = '';
+                let winnerVotes = 0;
+                let imageSrc = '';
+
+                if (votes.sutdilimi > votes.pinguin) {
+                    winner = 'Kinder Süt Dilimi';
+                    winnerVotes = votes.sutdilimi;
+                    imageSrc = 'sutdilimi-final.jpg';
+                } else if (votes.pinguin > votes.sutdilimi) {
+                    winner = 'Kinder Pinguin';
+                    winnerVotes = votes.pinguin;
+                    imageSrc = 'pinguin-final.jpg';
+                } else {
+                    winner = 'Berabere!';
+                    winnerVotes = votes.sutdilimi;
+                }
+
+                const winnerPercent = Math.round((winnerVotes / total) * 100);
+                document.getElementById('final-winner').textContent = `🏆 ${winner}`;
+                document.getElementById('final-total-votes').textContent = total;
+                document.getElementById('final-winner-votes').textContent = winnerVotes;
+                document.getElementById('final-winner-percent').textContent = winnerPercent;
+
+                const winnerImg = document.getElementById('final-winner-image');
+                if (winner !== 'Berabere!' && imageSrc) {
+                    winnerImg.src = imageSrc;
+                    winnerImg.style.display = 'block';
+                    winnerImg.onerror = function() { this.style.display = 'none'; };
+                } else {
+                    winnerImg.style.display = 'none';
+                }
+            }
+
+            finalResults.classList.add('show');
+            document.getElementById('results').style.display = 'none';
+        }
+
+        // Gerçek zamanlı dinleme
+        function listenToVotes() {
+            const votesRef = collection(db, 'votes');
+            const q = query(votesRef, orderBy('timestamp', 'desc'));
+
+            onSnapshot(q, (querySnapshot) => {
+                votes = { sutdilimi: 0, pinguin: 0 };
+
+                querySnapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    if (!data) return;
+                    if (data.choice === 'sutdilimi') votes.sutdilimi++;
+                    else if (data.choice === 'pinguin') votes.pinguin++;
+                });
+
+                updateResults();
+
+                if (isVotingEnded) {
+                    showFinalResults();
+                }
+            }, (err) => {
+                console.error('onSnapshot error:', err);
+            });
+        }
+
+        function updateResults() {
+            const total = votes.sutdilimi + votes.pinguin;
+            const sutdilimiPercent = total > 0 ? Math.round((votes.sutdilimi / total) * 100) : 50;
+            const pinguinPercent = total > 0 ? Math.round((votes.pinguin / total) * 100) : 50;
+
+            document.getElementById('vote-count').textContent = `Toplam ${total} oy`;
+            document.getElementById('sutdilimi-percent').textContent = `${sutdilimiPercent}%`;
+            document.getElementById('pinguin-percent').textContent = `${pinguinPercent}%`;
+            document.getElementById('sutdilimi-bar').style.width = `${sutdilimiPercent}%`;
+            document.getElementById('pinguin-bar').style.width = `${pinguinPercent}%`;
+            document.getElementById('sutdilimi-bar').textContent = `${sutdilimiPercent}%`;
+            document.getElementById('pinguin-bar').textContent = `${pinguinPercent}%`;
+
+            const winnerEl = document.getElementById('winner');
+            if (total === 0) {
+                winnerEl.textContent = '🤝 Henüz oy yok';
+            } else if (votes.sutdilimi > votes.pinguin) {
+                winnerEl.textContent = '🏆 Öndeki: Süt Dilimi';
+            } else if (votes.pinguin > votes.sutdilimi) {
+                winnerEl.textContent = '🏆 Öndeki: Pinguin';
+            } else {
+                winnerEl.textContent = '🤝 Berabere!';
+            }
+
+            if (total > 0 && !isVotingEnded) {
+                document.getElementById('results').classList.add('show');
+            }
+        }
+
+        // Tek oy: uid bazlı doc
+        async function submitVote() {
+            if (isVotingEnded) {
+                document.getElementById('error-message').textContent = 'Oylama süresi doldu!';
+                return;
+            }
+
+            const nameInput = document.getElementById('voter-name');
+            const name = nameInput.value.trim();
+            const choiceEl = document.querySelector('input[name="kinder-choice"]:checked');
+            const errorDiv = document.getElementById('error-message');
+            const successDiv = document.getElementById('success-message');
+
+            errorDiv.textContent = '';
+            successDiv.style.display = 'none';
+
+            if (!name) { errorDiv.textContent = 'Lütfen adınızı girin!'; return; }
+            if (!choiceEl) { errorDiv.textContent = 'Lütfen bir seçenek seçin!'; return; }
+            if (name.length < 2) { errorDiv.textContent = 'İsim en az 2 karakter olmalıdır!'; return; }
+
+            if (!currentUser) {
+                errorDiv.textContent = 'Bağlanılıyor... lütfen birkaç saniye bekleyin ve tekrar deneyin.';
+                return;
+            }
+
+            try {
+                const voteDocRef = doc(db, 'votes', currentUser.uid);
+                const docSnap = await getDoc(voteDocRef);
+
+                if (docSnap.exists()) {
+                    errorDiv.textContent = 'Zaten oy kullandınız! (Her kullanıcı sadece 1 oy kullanabilir.)';
+                    return;
+                }
+
+                await setDoc(voteDocRef, {
+                    name: name,
+                    choice: choiceEl.value,
+                    timestamp: serverTimestamp(),
+                    uid: currentUser.uid
+                });
+
+                successDiv.textContent = `🎉 Oyun kaydedildi! Teşekkürler ${name}!`;
+                successDiv.style.display = 'block';
+                nameInput.value = '';
+                if (choiceEl) choiceEl.checked = false;
+
+                const btn = document.getElementById('vote-btn');
+                btn.disabled = true;
+                btn.textContent = '✅ Kaydedildi!';
+
+                setTimeout(() => {
+                    btn.disabled = false;
+                    btn.textContent = '🗳️ Oyla!';
+                    successDiv.style.display = 'none';
+                }, 3000);
+            } catch (error) {
+                console.error('Oy gönderme hatası:', error);
+                document.getElementById('error-message').textContent = 'Bir hata oluştu, lütfen tekrar deneyin!';
+            }
+        }
+
+        window.addEventListener('load', () => {
+            document.getElementById('vote-btn').addEventListener('click', submitVote);
+            document.getElementById('voter-name').addEventListener('keypress', function(e) { if (e.key === 'Enter') submitVote(); });
+
+            initializeVotingTime();
+            listenToVotes();
+        });
+    </script>
+</body>
+</html>
